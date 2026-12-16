@@ -1,1 +1,2 @@
 1.0.0: Initial release — embed YouTube and Vimeo in Winter.Blog posts via ![video](url)
+1.1.0: Support the Winter 1.3 rich editor video blocks (<figure data-video>) alongside the markdown placeholder

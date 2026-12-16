@@ -125,6 +125,33 @@ class VideoUrlTest extends TestCase
         $this->assertSame($other, VideoEmbed::processHtml($other));
     }
 
+    public function testReplacesRichEditorVideoBlock(): void
+    {
+        $html = '<figure data-video="https://youtu.be/dQw4w9WgXcQ" data-label="My video">&nbsp;</figure>';
+        $out = VideoEmbed::processHtml($html);
+
+        $this->assertStringStartsWith('<div class="videoembed"', $out);
+        $this->assertStringNotContainsString('<figure', $out);
+        $this->assertStringContainsString('https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ', $out);
+    }
+
+    public function testReplacesRichEditorVimeoBlockAmongParagraphs(): void
+    {
+        $html = '<p>Intro</p><figure data-video="https://vimeo.com/76979871" data-label="Clip">x</figure><p>After</p>';
+        $out = VideoEmbed::processHtml($html);
+
+        $this->assertStringContainsString('https://player.vimeo.com/video/76979871', $out);
+        $this->assertSame(1, substr_count($out, 'class="videoembed"'));
+        $this->assertStringContainsString('<p>Intro</p>', $out);
+        $this->assertStringContainsString('<p>After</p>', $out);
+    }
+
+    public function testLeavesUnknownRichEditorVideoBlockAlone(): void
+    {
+        $html = '<figure data-video="https://example.com/clip.mp4" data-label="Local">&nbsp;</figure>';
+        $this->assertSame($html, VideoEmbed::processHtml($html));
+    }
+
     public function testEscapesAttributeValues(): void
     {
         $video = new VideoUrl(VideoUrl::YOUTUBE, 'dQw4w9WgXcQ');

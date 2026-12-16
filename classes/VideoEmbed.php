@@ -16,6 +16,17 @@ class VideoEmbed
      */
     public static function processHtml(string $markup): string
     {
+        // WYSIWYG video blocks from the Winter 1.3 rich editor:
+        // <figure data-video="https://youtu.be/ID" data-label="Title">…</figure>
+        $markup = preg_replace_callback(
+            '#<figure\b[^>]*\bdata-video=([\x22\x27])([^\x22\x27]+)\1[^>]*>.*?</figure>#is',
+            function (array $m) {
+                $video = VideoUrl::parse(html_entity_decode($m[2], ENT_QUOTES, 'UTF-8'));
+                return $video !== null ? self::html($video) : $m[0];
+            },
+            $markup
+        );
+
         // Placeholder occupying a whole paragraph: drop the <p> wrapper too.
         $markup = preg_replace_callback('#<p>\s*(<img\b[^>]*>)\s*</p>#i', function (array $m) {
             $embed = self::renderTag($m[1]);
